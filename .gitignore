@@ -1,0 +1,18 @@
+# Terraform working directories
+**/.terraform/*
+
+# Terraform state and backups (contain secrets)
+*.tfstate
+*.tfstate.*
+
+# Variable files with secrets (but keep the example)
+*.tfvars
+!*.tfvars.example
+
+# Private SSH keys (keep the .pub)
+ssh/ssh-key
+**/ssh/ssh-key
+
+# Crash logs
+crash.log
+crash.*.log
