@@ -1,0 +1,18 @@
+# Copy to terraform.tfvars (gitignored) and fill in real values.
+
+# Proxmox API token: "user@realm!tokenid=tokenvalue"
+api_token        = "root@pam!terraform=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+proxmox_password = "your-root-password"
+
+# Pre-shared k3s join token. Generate with: openssl rand -hex 32
+k3s_token = "replace-with-a-long-random-secret"
+
+# Optional overrides (defaults shown):
+# master_ip        = "192.168.1.10"
+# network_cidr     = 24
+# network_gateway  = "192.168.1.1"
+# master_cpu_cores = 2
+# master_memory    = 2048
+# worker_count     = 2
+# worker_cpu_cores = 2
+# worker_memory    = 4096
