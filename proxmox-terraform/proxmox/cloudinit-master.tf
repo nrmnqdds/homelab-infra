@@ -23,31 +23,13 @@ resource "proxmox_virtual_environment_file" "user_data_cloud_config" {
       - net-tools
       - curl
       - vim
-      
-    write_files:
-      - path: /etc/systemd/system/k3s-token-dump.service
-        permissions: '0644'
-        content: |
-          [Unit]
-          Description=Dump K3s token after install
-          After=k3s.service
-
-          [Service]
-          Type=oneshot
-          ExecStart=/bin/bash -c 'cat /var/lib/rancher/k3s/server/node-token > /root/k3s-node-token && chmod 600 /root/k3s-node-token'
-          RemainAfterExit=yes
-
-          [Install]
-          WantedBy=multi-user.target
 
     runcmd:
       - systemctl enable qemu-guest-agent
       - systemctl start qemu-guest-agent
-      # Install K3s with some defaults
-      - curl -sfL https://get.k3s.io | sh -s - --write-kubeconfig-mode 644
-      # Enable our token dump service so we can get node token after install
-      - systemctl enable k3s-token-dump.service
-      - systemctl start k3s-token-dump.service
+      # Install K3s server with a pre-shared token, static node IP, TLS SAN,
+      # and a control-plane-only taint so workloads schedule on the workers.
+      - curl -sfL https://get.k3s.io | sh -s - --token ${var.k3s_token} --node-ip ${var.master_ip} --tls-san ${var.master_ip} --node-taint node-role.kubernetes.io/control-plane:NoSchedule --write-kubeconfig-mode 644
       - echo "K3s master installation complete" > /tmp/setup.done
     EOF
 
