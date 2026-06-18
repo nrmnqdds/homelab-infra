@@ -62,6 +62,12 @@ variable "network_cidr" {
   default     = 24
 }
 
+variable "network_dns" {
+  type        = list(string)
+  description = "DNS resolvers for VMs/CTs (local Pi first, public fallback)"
+  default     = ["192.168.100.77", "1.1.1.1"]
+}
+
 # ---------------------------------------------------------------------------
 # Resource definitions — add an entry here to create a VM or container.
 # Map key = hostname. `ip` is required; `cores` defaults to 2.

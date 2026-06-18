@@ -30,6 +30,10 @@ resource "proxmox_virtual_environment_container" "this" {
   initialization {
     hostname = var.name
 
+    dns {
+      servers = var.network_dns
+    }
+
     ip_config {
       ipv4 {
         address = "${var.ip}/${var.network_cidr}"

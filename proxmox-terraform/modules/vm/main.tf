@@ -74,6 +74,10 @@ resource "proxmox_virtual_environment_vm" "this" {
     datastore_id      = var.disk_datastore
     user_data_file_id = proxmox_virtual_environment_file.cloud_config.id
 
+    dns {
+      servers = var.network_dns
+    }
+
     ip_config {
       ipv4 {
         address = "${var.ip}/${var.network_cidr}"

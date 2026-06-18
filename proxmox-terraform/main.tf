@@ -16,6 +16,7 @@ module "vm" {
   snippet_datastore = var.snippet_datastore
   network_gateway   = var.network_gateway
   network_cidr      = var.network_cidr
+  network_dns       = var.network_dns
   ssh_public_key    = file("${path.module}/ssh/ssh-key.pub")
   template_id       = proxmox_virtual_environment_vm.ubuntu_template.vm_id
 }
@@ -35,6 +36,7 @@ module "ct" {
   disk_datastore   = var.disk_datastore
   network_gateway  = var.network_gateway
   network_cidr     = var.network_cidr
+  network_dns      = var.network_dns
   ssh_public_key   = file("${path.module}/ssh/ssh-key.pub")
   template_file_id = proxmox_virtual_environment_download_file.ubuntu_lxc_template.id
 }

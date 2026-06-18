@@ -47,6 +47,11 @@ variable "network_cidr" {
   type = number
 }
 
+variable "network_dns" {
+  type        = list(string)
+  description = "DNS resolvers"
+}
+
 variable "ssh_public_key" {
   type = string
 }
