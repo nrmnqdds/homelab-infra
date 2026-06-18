@@ -1,27 +1,59 @@
+# ---------------------------------------------------------------------------
+# Credentials
+# ---------------------------------------------------------------------------
+
 variable "proxmox_password" {
   type        = string
-  description = "Login password"
+  description = "Root password (used for the provider SSH connection)"
   default     = ""
   sensitive   = true
 }
 
 variable "api_token" {
   type        = string
-  description = "PVE API token in the format of 'user@realm!tokenid=tokenvalue'"
+  description = "PVE API token in the format 'user@realm!tokenid=tokenvalue'"
   default     = ""
   sensitive   = true
 }
 
-variable "k3s_token" {
+# ---------------------------------------------------------------------------
+# Shared infrastructure defaults (rarely changed)
+# ---------------------------------------------------------------------------
+
+variable "node_name" {
   type        = string
-  description = "Pre-shared K3s cluster join token (used by both server and agents)"
-  sensitive   = true
+  description = "Proxmox node these resources live on"
+  default     = "pve"
 }
 
-variable "master_ip" {
+variable "bridge" {
   type        = string
-  description = "Static IPv4 address for the k3s master"
-  default     = "192.168.1.10"
+  description = "Network bridge for VM/CT NICs"
+  default     = "vmbr0"
+}
+
+variable "disk_datastore" {
+  type        = string
+  description = "Datastore for VM/CT disks"
+  default     = "local-lvm"
+}
+
+variable "snippet_datastore" {
+  type        = string
+  description = "Datastore that holds cloud-init snippets"
+  default     = "local"
+}
+
+variable "image_datastore" {
+  type        = string
+  description = "Datastore that holds downloaded images/templates"
+  default     = "local"
+}
+
+variable "network_gateway" {
+  type        = string
+  description = "Default gateway for static node IPs"
+  default     = "192.168.100.1"
 }
 
 variable "network_cidr" {
@@ -30,38 +62,29 @@ variable "network_cidr" {
   default     = 24
 }
 
-variable "network_gateway" {
-  type        = string
-  description = "Default gateway for node networking"
-  default     = "192.168.1.1"
+# ---------------------------------------------------------------------------
+# Resource definitions — add an entry here to create a VM or container.
+# Map key = hostname. `ip` is required; `cores` defaults to 2.
+# ---------------------------------------------------------------------------
+
+variable "vms" {
+  description = "VMs to create, keyed by hostname"
+  type = map(object({
+    memory = number # MB
+    disk   = number # GB
+    ip     = string # static IPv4, no prefix (e.g. \"192.168.1.20\")
+    cores  = optional(number, 2)
+  }))
+  default = {}
 }
 
-variable "master_cpu_cores" {
-  type        = number
-  description = "vCPU cores for the master node"
-  default     = 2
-}
-
-variable "master_memory" {
-  type        = number
-  description = "Memory (MB) for the master node (control-plane only)"
-  default     = 2048
-}
-
-variable "worker_count" {
-  type        = number
-  description = "Number of k3s worker nodes"
-  default     = 2
-}
-
-variable "worker_cpu_cores" {
-  type        = number
-  description = "vCPU cores per worker node"
-  default     = 2
-}
-
-variable "worker_memory" {
-  type        = number
-  description = "Memory (MB) per worker node"
-  default     = 4096
+variable "containers" {
+  description = "LXC containers to create, keyed by hostname"
+  type = map(object({
+    memory = number # MB
+    disk   = number # GB
+    ip     = string # static IPv4, no prefix (e.g. \"192.168.1.30\")
+    cores  = optional(number, 2)
+  }))
+  default = {}
 }

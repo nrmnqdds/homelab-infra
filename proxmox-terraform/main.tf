@@ -1,23 +1,40 @@
-terraform {
-  required_providers {
-    proxmox = {
-      source  = "bpg/proxmox"
-      version = "0.108.0"
-    }
-  }
+# One module instance per map entry. Add/remove entries in terraform.tfvars.
+
+module "vm" {
+  source   = "./modules/vm"
+  for_each = var.vms
+
+  name   = each.key
+  cores  = each.value.cores
+  memory = each.value.memory
+  disk   = each.value.disk
+  ip     = each.value.ip
+
+  node_name         = var.node_name
+  bridge            = var.bridge
+  disk_datastore    = var.disk_datastore
+  snippet_datastore = var.snippet_datastore
+  network_gateway   = var.network_gateway
+  network_cidr      = var.network_cidr
+  ssh_public_key    = file("${path.module}/ssh/ssh-key.pub")
+  template_id       = proxmox_virtual_environment_vm.ubuntu_template.vm_id
 }
 
-# Load configuration for Proxmox environment
-module "proxmox_env" {
-  source = "./proxmox"
+module "ct" {
+  source   = "./modules/ct"
+  for_each = var.containers
 
-  k3s_token        = var.k3s_token
-  master_ip        = var.master_ip
-  network_cidr     = var.network_cidr
+  name   = each.key
+  cores  = each.value.cores
+  memory = each.value.memory
+  disk   = each.value.disk
+  ip     = each.value.ip
+
+  node_name        = var.node_name
+  bridge           = var.bridge
+  disk_datastore   = var.disk_datastore
   network_gateway  = var.network_gateway
-  master_cpu_cores = var.master_cpu_cores
-  master_memory    = var.master_memory
-  worker_count     = var.worker_count
-  worker_cpu_cores = var.worker_cpu_cores
-  worker_memory    = var.worker_memory
+  network_cidr     = var.network_cidr
+  ssh_public_key   = file("${path.module}/ssh/ssh-key.pub")
+  template_file_id = proxmox_virtual_environment_download_file.ubuntu_lxc_template.id
 }

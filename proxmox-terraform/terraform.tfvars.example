@@ -4,15 +4,21 @@
 api_token        = "root@pam!terraform=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 proxmox_password = "your-root-password"
 
-# Pre-shared k3s join token. Generate with: openssl rand -hex 32
-k3s_token = "replace-with-a-long-random-secret"
+# Define VMs and containers here. Map key = hostname.
+# `ip` is required; `cores` defaults to 2.
+vms = {
+  vm01 = { memory = 8192, disk = 25, ip = "192.168.100.20" }
+}
 
-# Optional overrides (defaults shown):
-# master_ip        = "192.168.1.10"
-# network_cidr     = 24
-# network_gateway  = "192.168.1.1"
-# master_cpu_cores = 2
-# master_memory    = 2048
-# worker_count     = 2
-# worker_cpu_cores = 2
-# worker_memory    = 4096
+containers = {
+  ct01 = { memory = 2048, disk = 100, ip = "192.168.100.30" }
+}
+
+# Optional shared overrides (defaults shown):
+# node_name         = "pve"
+# bridge            = "vmbr0"
+# disk_datastore    = "local-lvm"
+# snippet_datastore = "local"
+# image_datastore   = "local"
+# network_gateway   = "192.168.100.1"
+# network_cidr      = 24
