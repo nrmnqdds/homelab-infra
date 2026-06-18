@@ -91,6 +91,7 @@ variable "containers" {
     disk   = number # GB
     ip     = string # static IPv4, no prefix (e.g. \"192.168.1.30\")
     cores  = optional(number, 2)
+    tun    = optional(bool, false) # pass /dev/net/tun (needed for Tailscale/WireGuard/VPN)
   }))
   default = {}
 }

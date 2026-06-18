@@ -30,6 +30,7 @@ module "ct" {
   memory = each.value.memory
   disk   = each.value.disk
   ip     = each.value.ip
+  tun    = each.value.tun
 
   node_name        = var.node_name
   bridge           = var.bridge

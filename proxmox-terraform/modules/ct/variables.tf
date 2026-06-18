@@ -48,6 +48,12 @@ variable "network_dns" {
   description = "DNS resolvers"
 }
 
+variable "tun" {
+  type        = bool
+  description = "Pass /dev/net/tun into the container (Tailscale/WireGuard/VPN)"
+  default     = false
+}
+
 variable "ssh_public_key" {
   type = string
 }

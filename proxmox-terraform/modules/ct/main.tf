@@ -27,6 +27,15 @@ resource "proxmox_virtual_environment_container" "this" {
     bridge = var.bridge
   }
 
+  # Expose /dev/net/tun so VPN tooling (Tailscale, WireGuard) can create a tunnel.
+  dynamic "device_passthrough" {
+    for_each = var.tun ? [1] : []
+    content {
+      path = "/dev/net/tun"
+      mode = "0666"
+    }
+  }
+
   initialization {
     hostname = var.name
 
