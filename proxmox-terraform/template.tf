@@ -30,7 +30,7 @@ resource "proxmox_virtual_environment_vm" "ubuntu_template" {
 
   disk {
     datastore_id = var.disk_datastore
-    import_from  = proxmox_virtual_environment_download_file.ubuntu_cloud_image.id
+    import_from  = proxmox_download_file.ubuntu_cloud_image.id
     interface    = "scsi0"
     size         = 20
     discard      = "on"

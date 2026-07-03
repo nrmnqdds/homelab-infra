@@ -54,6 +54,12 @@ variable "tun" {
   default     = false
 }
 
+variable "gpu" {
+  type        = bool
+  description = "Pass /dev/dri render/card nodes into the container (Intel QuickSync)"
+  default     = false
+}
+
 variable "ssh_public_key" {
   type = string
 }

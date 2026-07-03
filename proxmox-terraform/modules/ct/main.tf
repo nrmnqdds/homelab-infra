@@ -4,6 +4,15 @@ resource "proxmox_virtual_environment_container" "this" {
   tags         = ["terraform", "ct"]
   unprivileged = true
 
+  # Required for nested containers (Docker/containerd) to mount overlayfs
+  # inside an unprivileged LXC. These match the flags already set on the live
+  # containers; keep them here so Terraform doesn't try to strip them (clearing
+  # keyctl requires root@pam and fails with a 403 under an API token).
+  features {
+    nesting = true
+    keyctl  = true
+  }
+
   cpu {
     cores = var.cores
   }
@@ -32,6 +41,16 @@ resource "proxmox_virtual_environment_container" "this" {
     for_each = var.tun ? [1] : []
     content {
       path = "/dev/net/tun"
+      mode = "0666"
+    }
+  }
+
+  # Expose the iGPU render/card nodes for Intel QuickSync (VA-API transcoding).
+  # Passthrough takes device files, not the /dev/dri directory itself.
+  dynamic "device_passthrough" {
+    for_each = var.gpu ? ["/dev/dri/renderD128", "/dev/dri/card0"] : []
+    content {
+      path = device_passthrough.value
       mode = "0666"
     }
   }
